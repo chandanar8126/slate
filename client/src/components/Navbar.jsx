@@ -2,21 +2,36 @@ import { Link } from "react-router-dom";
 
 function Navbar() {
   return (
-    <nav className="bg-zinc-900 px-8 py-4 flex justify-between items-center border-b border-zinc-800">
+    <nav className="sticky top-0 z-50 backdrop-blur-lg bg-black/70 border-b border-zinc-800 px-6 md:px-14 py-5">
 
-      <h1 className="text-2xl font-bold text-purple-500">
-        Slate
-      </h1>
+      <div className="flex justify-between items-center">
 
-      <div className="flex gap-6 text-gray-300">
+        <Link
+          to="/"
+          className="text-3xl font-extrabold text-purple-500"
+        >
+          Slate
+        </Link>
 
-        <Link to="/">Home</Link>
+        <div className="flex gap-5 md:gap-8 text-sm md:text-base text-gray-300">
 
-        <Link to="/create">Create</Link>
+          <Link className="hover:text-purple-400 transition" to="/">
+            Home
+          </Link>
 
-        <Link to="/login">Login</Link>
+          <Link className="hover:text-purple-400 transition" to="/create">
+            Create
+          </Link>
 
-        <Link to="/register">Register</Link>
+          <Link className="hover:text-purple-400 transition" to="/login">
+            Login
+          </Link>
+
+          <Link className="hover:text-purple-400 transition" to="/register">
+            Register
+          </Link>
+
+        </div>
 
       </div>
 
