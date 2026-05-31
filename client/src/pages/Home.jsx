@@ -1,31 +1,28 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
 import BlogCard from "../components/BlogCard";
+
 function Home() {
-  const blogs = [
-    {
-      id: 1,
-      title: "Mastering React in 2026",
-      summary:
-        "Learn modern React concepts including hooks, routing, and component architecture.",
-      author: "Chandana",
-      category: "React",
-    },
-    {
-      id: 2,
-      title: "Why Tailwind CSS Changed Frontend",
-      summary:
-        "Discover how utility-first CSS is helping developers build faster and cleaner UIs.",
-      author: "Rahul",
-      category: "CSS",
-    },
-    {
-      id: 3,
-      title: "Building Full Stack Apps",
-      summary:
-        "Understand how frontend and backend work together in real-world applications.",
-      author: "Ananya",
-      category: "Full Stack",
-    },
-  ];
+  const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  const fetchPosts = async () => {
+    try {
+      const res = await axios.get(
+        "http://localhost:5000/api/posts"
+      );
+
+      setBlogs(res.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -56,39 +53,60 @@ function Home() {
         </button>
 
       </section>
+
       <div className="max-w-2xl mx-auto mb-16">
 
-  <input
-    type="text"
-    placeholder="Search articles..."
-    className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-6 py-4 outline-none text-white"
-  />
+        <input
+          type="text"
+          placeholder="Search articles..."
+          className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-6 py-4 outline-none text-white"
+        />
 
-</div>
+      </div>
 
-      {/* FEATURED SECTION */}
+      {/* POSTS SECTION */}
 
       <section className="px-6 md:px-14 pb-20">
 
         <div className="flex justify-between items-center mb-10">
 
           <h2 className="text-3xl font-bold">
-            Featured Posts
+            Latest Posts
           </h2>
 
           <p className="text-gray-400">
-            Explore trending blogs
+            From the Slate community
           </p>
 
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        {loading ? (
+          <p className="text-center text-gray-400">
+            Loading posts...
+          </p>
+        ) : blogs.length === 0 ? (
+          <p className="text-center text-gray-400">
+            No posts available.
+          </p>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-8">
 
-          {blogs.map((blog) => (
-            <BlogCard key={blog.id} blog={blog} />
-      ))}
+            {blogs.map((blog) => (
+              <BlogCard
+                key={blog._id}
+                blog={{
+                  id: blog._id,
+                  title: blog.title,
+                  summary: blog.content,
+                  author:
+                    blog.user?.username || "Anonymous",
+                  category: "Slate",
+                }}
+              />
+            ))}
 
-        </div>
+          </div>
+        )}
 
       </section>
 

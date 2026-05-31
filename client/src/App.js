@@ -27,7 +27,7 @@ function App() {
 
           <Route path="/create" element={<CreatePost />} />
 
-          <Route path="/post" element={<Post />} />
+          <Route path="/post/:id" element={<Post />} />
 
         </Routes>
         <Footer />
