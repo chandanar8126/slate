@@ -12,9 +12,10 @@ const postSchema = new mongoose.Schema(
       required: true,
     },
 
-    author: {
-      type: String,
-      default: "Anonymous",
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
   },
   {

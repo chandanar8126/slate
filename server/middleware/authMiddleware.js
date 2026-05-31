@@ -1,13 +1,14 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-const protect = (req, res, next) => {
-  let token;
+const protect = async (req, res, next) => {
+  try {
+    let token;
 
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith("Bearer")
-  ) {
-    try {
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer")
+    ) {
       token = req.headers.authorization.split(" ")[1];
 
       const decoded = jwt.verify(
@@ -15,19 +16,19 @@ const protect = (req, res, next) => {
         process.env.JWT_SECRET
       );
 
-      req.user = decoded;
+      req.user = await User.findById(decoded.id).select(
+        "-password"
+      );
 
       next();
-    } catch (error) {
+    } else {
       return res.status(401).json({
-        message: "Not authorized",
+        message: "No token provided",
       });
     }
-  }
-
-  if (!token) {
+  } catch (error) {
     return res.status(401).json({
-      message: "No token provided",
+      message: "Not authorized",
     });
   }
 };
