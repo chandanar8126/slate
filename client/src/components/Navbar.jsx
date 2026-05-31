@@ -1,9 +1,15 @@
 import { Link } from "react-router-dom";
 
 function Navbar() {
+  const token = localStorage.getItem("token");
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    window.location.href = "/login";
+  };
+
   return (
     <nav className="sticky top-0 z-50 backdrop-blur-lg bg-black/70 border-b border-zinc-800 px-6 md:px-14 py-5">
-
       <div className="flex justify-between items-center">
 
         <Link
@@ -19,22 +25,43 @@ function Navbar() {
             Home
           </Link>
 
-          <Link className="hover:text-purple-400 transition" to="/create">
-            Create
-          </Link>
+          {token ? (
+            <>
+              <Link
+                className="hover:text-purple-400 transition"
+                to="/create"
+              >
+                Create
+              </Link>
 
-          <Link className="hover:text-purple-400 transition" to="/login">
-            Login
-          </Link>
+              <button
+                onClick={handleLogout}
+                className="hover:text-red-400 transition"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                className="hover:text-purple-400 transition"
+                to="/login"
+              >
+                Login
+              </Link>
 
-          <Link className="hover:text-purple-400 transition" to="/register">
-            Register
-          </Link>
+              <Link
+                className="hover:text-purple-400 transition"
+                to="/register"
+              >
+                Register
+              </Link>
+            </>
+          )}
 
         </div>
 
       </div>
-
     </nav>
   );
 }
