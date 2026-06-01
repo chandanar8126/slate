@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 
 function Post() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [post, setPost] = useState(null);
 
@@ -20,6 +21,37 @@ function Post() {
       setPost(res.data);
     } catch (error) {
       console.log(error);
+    }
+  };
+
+  const handleDelete = async () => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this post?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.delete(
+        `http://localhost:5000/api/posts/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      alert("Post deleted successfully");
+
+      navigate("/");
+
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+        "Delete failed"
+      );
     }
   };
 
@@ -58,11 +90,29 @@ function Post() {
 
         </div>
 
-        <div className="space-y-6 text-gray-300 leading-8 text-lg">
+        <div className="space-y-6 text-gray-300 leading-8 text-lg mb-10">
 
           <p>
             {post.content}
           </p>
+
+        </div>
+
+        <div className="flex gap-4">
+
+          <Link
+            to={`/edit/${post._id}`}
+            className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl"
+          >
+            Edit
+          </Link>
+
+          <button
+            onClick={handleDelete}
+            className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl"
+          >
+            Delete
+          </button>
 
         </div>
 

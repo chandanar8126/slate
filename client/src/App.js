@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import CreatePost from "./pages/CreatePost";
 import Post from "./pages/Post";
+import EditPost from "./pages/EditPost";
 
 function App() {
   return (
@@ -29,7 +30,10 @@ function App() {
 
           <Route path="/post/:id" element={<Post />} />
 
+          <Route path="/edit/:id" element={<EditPost />} />
+
         </Routes>
+
         <Footer />
 
       </div>
