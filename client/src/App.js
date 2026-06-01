@@ -3,12 +3,15 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
+import PrivateRoute from "./components/PrivateRoute";
+
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import CreatePost from "./pages/CreatePost";
 import Post from "./pages/Post";
 import EditPost from "./pages/EditPost";
+import MyPosts from "./pages/MyPosts";
 
 function App() {
   return (
@@ -26,11 +29,37 @@ function App() {
 
           <Route path="/register" element={<Register />} />
 
-          <Route path="/create" element={<CreatePost />} />
+          <Route
+            path="/create"
+            element={
+              <PrivateRoute>
+                <CreatePost />
+              </PrivateRoute>
+            }
+          />
 
-          <Route path="/post/:id" element={<Post />} />
+          <Route
+            path="/edit/:id"
+            element={
+              <PrivateRoute>
+                <EditPost />
+              </PrivateRoute>
+            }
+          />
 
-          <Route path="/edit/:id" element={<EditPost />} />
+          <Route
+            path="/myposts"
+            element={
+              <PrivateRoute>
+                <MyPosts />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/post/:id"
+            element={<Post />}
+          />
 
         </Routes>
 

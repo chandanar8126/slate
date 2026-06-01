@@ -10,6 +10,7 @@ function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 backdrop-blur-lg bg-black/70 border-b border-zinc-800 px-6 md:px-14 py-5">
+
       <div className="flex justify-between items-center">
 
         <Link
@@ -21,7 +22,10 @@ function Navbar() {
 
         <div className="flex gap-5 md:gap-8 text-sm md:text-base text-gray-300">
 
-          <Link className="hover:text-purple-400 transition" to="/">
+          <Link
+            className="hover:text-purple-400 transition"
+            to="/"
+          >
             Home
           </Link>
 
@@ -32,6 +36,13 @@ function Navbar() {
                 to="/create"
               >
                 Create
+              </Link>
+
+              <Link
+                className="hover:text-purple-400 transition"
+                to="/myposts"
+              >
+                My Posts
               </Link>
 
               <button
@@ -62,6 +73,7 @@ function Navbar() {
         </div>
 
       </div>
+
     </nav>
   );
 }

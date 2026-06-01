@@ -120,10 +120,26 @@ const deletePost = async (req, res) => {
   }
 };
 
+const getMyPosts = async (req, res) => {
+  try {
+    const posts = await Post.find({
+      user: req.user._id,
+    }).sort({ createdAt: -1 });
+
+    res.status(200).json(posts);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   createPost,
   getPosts,
   getPost,
   updatePost,
   deletePost,
+  getMyPosts,
 };
