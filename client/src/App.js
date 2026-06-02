@@ -12,6 +12,8 @@ import CreatePost from "./pages/CreatePost";
 import Post from "./pages/Post";
 import EditPost from "./pages/EditPost";
 import MyPosts from "./pages/MyPosts";
+import Profile from "./pages/Profile";
+import UserProfile from "./pages/UserProfile";
 
 function App() {
   return (
@@ -60,6 +62,18 @@ function App() {
             path="/post/:id"
             element={<Post />}
           />
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute>
+                <Profile />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/user/:id"
+            element={<UserProfile />}
+          />
 
         </Routes>
 
@@ -70,5 +84,4 @@ function App() {
     </BrowserRouter>
   );
 }
-
 export default App;

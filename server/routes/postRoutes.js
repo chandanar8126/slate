@@ -1,4 +1,5 @@
 const express = require("express");
+const upload = require("../middleware/uploadMiddleware");
 
 const {
   createPost,
@@ -18,7 +19,16 @@ const protect = require("../middleware/authMiddleware");
 const router = express.Router();
 
 // Create Post
-router.post("/", protect, createPost);
+router.post(
+  "/",
+  protect,
+  (req, res, next) => {
+    console.log(" ROUTE HIT: CREATE POST");
+    next();
+  },
+  upload.array("images", 10),
+  createPost
+);
 
 // My Posts
 router.get("/user/my-posts", protect, getMyPosts);
@@ -33,7 +43,12 @@ router.get("/", getPosts);
 router.get("/:id", getPost);
 
 // Update Post
-router.put("/:id", protect, updatePost);
+router.put(
+  "/:id",
+  protect,
+  upload.array("images", 10),
+  updatePost
+);
 
 // Delete Post
 router.delete("/:id", protect, deletePost);

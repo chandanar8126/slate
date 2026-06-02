@@ -69,6 +69,12 @@ function Navbar() {
               </Link>
             </>
           )}
+          <Link
+            className="hover:text-purple-400 transition"
+            to="/profile"
+          >
+            Profile
+          </Link>
 
         </div>
 

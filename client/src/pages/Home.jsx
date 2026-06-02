@@ -105,9 +105,12 @@ function Home() {
                   id: blog._id,
                   title: blog.title,
                   summary: blog.content,
-                  author:
-                    blog.user?.username || "Anonymous",
+                  author: blog.user?.username || "Anonymous",
+                  userId: blog.user?._id,
                   category: "Slate",
+
+                  // ✅ ONLY ADDITION (IMAGE PREVIEW SUPPORT)
+                  image: blog.images?.[0] || null,
                 }}
               />
             ))}

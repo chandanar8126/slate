@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const Post = require("../models/Post");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
@@ -87,7 +88,76 @@ const loginUser = async (req, res) => {
   }
 };
 
+// Get Profile
+const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .select("-password")
+      .populate("savedPosts");
+
+    res.status(200).json(user);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+// Saved Posts
+const getSavedPosts = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .populate({
+        path: "savedPosts",
+        populate: {
+          path: "user",
+          select: "username",
+        },
+      });
+
+    res.status(200).json(user.savedPosts);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+// Public User Profile
+const getUserProfile = async (req, res) => {
+  try {
+
+    const user = await User.findById(req.params.id)
+      .select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    const posts = await Post.find({
+      user: req.params.id,
+    }).sort({ createdAt: -1 });
+
+    res.status(200).json({
+      user,
+      posts,
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
+  getProfile,
+  getSavedPosts,
+  getUserProfile,
 };

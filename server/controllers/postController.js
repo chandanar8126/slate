@@ -1,56 +1,58 @@
 const Post = require("../models/Post");
 const User = require("../models/User");
 
-// Create Post
+// CREATE POST (LOCAL FILES ONLY)
 const createPost = async (req, res) => {
   try {
+    console.log("BODY:", req.body);
+    console.log("FILES:", req.files);
+
     const { title, content } = req.body;
+
+    let imageUrls = [];
+
+    if (req.files && req.files.length > 0) {
+      imageUrls = req.files.map((file) => {
+        return `http://localhost:5000/uploads/${file.filename}`;
+      });
+    }
 
     const post = await Post.create({
       title,
       content,
+      images: imageUrls,
       user: req.user._id,
     });
 
     res.status(201).json(post);
   } catch (error) {
+    console.log("CREATE POST ERROR:", error);
     res.status(500).json({ message: error.message });
   }
 };
 
-// Get All Posts
+// GET ALL POSTS
 const getPosts = async (req, res) => {
-  try {
-    const posts = await Post.find()
-      .populate("user", "username email")
-      .sort({ createdAt: -1 });
+  const posts = await Post.find()
+    .populate("user", "username email")
+    .sort({ createdAt: -1 });
 
-    res.status(200).json(posts);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json(posts);
 };
 
-// Get Single Post
+// GET SINGLE POST
 const getPost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id)
-      .populate("user", "username email");
+  const post = await Post.findById(req.params.id).populate("user", "username email");
 
-    if (!post) {
-      return res.status(404).json({ message: "Post not found" });
-    }
+  if (!post) return res.status(404).json({ message: "Post not found" });
 
-    res.status(200).json(post);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json(post);
 };
 
-// Update Post
+// UPDATE POST
 const updatePost = async (req, res) => {
   try {
-    const { title, content } = req.body;
+    const { title, content, existingImages } = req.body;
 
     const post = await Post.findById(req.params.id);
 
@@ -65,135 +67,119 @@ const updatePost = async (req, res) => {
     post.title = title || post.title;
     post.content = content || post.content;
 
-    const updatedPost = await post.save();
+    let finalImages = [];
 
-    res.status(200).json(updatedPost);
+    // existing images from frontend
+    if (existingImages) {
+      try {
+        finalImages = JSON.parse(existingImages);
+      } catch {
+        finalImages = [];
+      }
+    }
+
+    // NEW IMAGES 
+    if (req.files && req.files.length > 0) {
+      const newImages = req.files.map((file) => {
+        return `http://localhost:5000/uploads/${file.filename}`;
+      });
+
+      finalImages = [...finalImages, ...newImages];
+    }
+
+    post.images = finalImages;
+
+    await post.save();
+
+    res.status(200).json(post);
   } catch (error) {
+    console.log(error);
     res.status(500).json({ message: error.message });
   }
 };
 
-// Delete Post
+// DELETE POST
 const deletePost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
+  const post = await Post.findById(req.params.id);
 
-    if (!post) {
-      return res.status(404).json({ message: "Post not found" });
-    }
+  if (!post) return res.status(404).json({ message: "Post not found" });
 
-    if (post.user.toString() !== req.user._id.toString()) {
-      return res.status(401).json({ message: "Not authorized" });
-    }
-
-    await post.deleteOne();
-
-    res.status(200).json({ message: "Post deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  if (post.user.toString() !== req.user._id.toString()) {
+    return res.status(401).json({ message: "Not authorized" });
   }
+
+  await post.deleteOne();
+
+  res.json({ message: "Post deleted" });
 };
 
-// Get My Posts
+// MY POSTS
 const getMyPosts = async (req, res) => {
-  try {
-    const posts = await Post.find({ user: req.user._id }).sort({ createdAt: -1 });
-
-    res.status(200).json(posts);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  const posts = await Post.find({ user: req.user._id });
+  res.json(posts);
 };
 
-// Like / Unlike Post
+// LIKE
 const likePost = async (req, res) => {
-  try {
-    const post = await Post.findById(req.params.id);
+  const post = await Post.findById(req.params.id);
 
-    if (!post) {
-      return res.status(404).json({ message: "Post not found" });
-    }
+  if (!post) return res.status(404).json({ message: "Post not found" });
 
-    const alreadyLiked = post.likes.includes(req.user._id);
+  const liked = post.likes.includes(req.user._id);
 
-    if (alreadyLiked) {
-      post.likes = post.likes.filter(
-        (id) => id.toString() !== req.user._id.toString()
-      );
-    } else {
-      post.likes.push(req.user._id);
-    }
-
-    await post.save();
-
-    res.status(200).json({
-      likes: post.likes.length,
-      liked: !alreadyLiked,
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  if (liked) {
+    post.likes = post.likes.filter(
+      (id) => id.toString() !== req.user._id.toString()
+    );
+  } else {
+    post.likes.push(req.user._id);
   }
+
+  await post.save();
+
+  res.json({ likes: post.likes.length, liked: !liked });
 };
 
-// Add Comment
+// COMMENT
 const addComment = async (req, res) => {
-  try {
-    const { text } = req.body;
+  const post = await Post.findById(req.params.id);
 
-    const post = await Post.findById(req.params.id);
+  if (!post) return res.status(404).json({ message: "Post not found" });
 
-    if (!post) {
-      return res.status(404).json({ message: "Post not found" });
-    }
+  post.comments.push({
+    user: req.user._id,
+    username: req.user.username,
+    text: req.body.text,
+  });
 
-    const comment = {
-      user: req.user._id,
-      username: req.user.username,
-      text,
-    };
+  await post.save();
 
-    post.comments.push(comment);
-
-    await post.save();
-
-    res.status(201).json(post.comments);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json(post.comments);
 };
 
-// Save / Unsave Post
+// SAVE
 const savePost = async (req, res) => {
-  try {
-    const user = await User.findById(req.user._id);
+  const user = await User.findById(req.user._id);
 
-    const alreadySaved = user.savedPosts.includes(req.params.id);
+  const exists = user.savedPosts.includes(req.params.id);
 
-    if (alreadySaved) {
-      user.savedPosts = user.savedPosts.filter(
-        (id) => id.toString() !== req.params.id
-      );
-    } else {
-      user.savedPosts.push(req.params.id);
-    }
-
-    await user.save();
-
-    res.status(200).json({ saved: !alreadySaved });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  if (exists) {
+    user.savedPosts = user.savedPosts.filter(
+      (id) => id.toString() !== req.params.id
+    );
+  } else {
+    user.savedPosts.push(req.params.id);
   }
+
+  await user.save();
+
+  res.json({ saved: !exists });
 };
 
-// ✅ FIXED: Get Saved Posts (THIS WAS MISSING)
+// SAVED POSTS
 const getSavedPosts = async (req, res) => {
-  try {
-    const user = await User.findById(req.user._id).populate("savedPosts");
-
-    res.status(200).json(user.savedPosts);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  const user = await User.findById(req.user._id).populate("savedPosts");
+  res.json(user.savedPosts);
 };
 
 module.exports = {
