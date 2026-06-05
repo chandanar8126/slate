@@ -52,6 +52,8 @@ const getPost = async (req, res) => {
 // UPDATE POST
 const updatePost = async (req, res) => {
   try {
+    console.log("BODY:", req.body);
+    console.log("FILES:", req.files);
     const { title, content, existingImages } = req.body;
 
     const post = await Post.findById(req.params.id);

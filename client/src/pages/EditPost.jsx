@@ -11,10 +11,7 @@ function EditPost() {
     content: "",
   });
 
-  // existing images from backend
   const [existingImages, setExistingImages] = useState([]);
-
-  // newly selected images
   const [newImages, setNewImages] = useState([]);
 
   useEffect(() => {
@@ -45,20 +42,21 @@ function EditPost() {
     });
   };
 
-  // ✅ add multiple images properly
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
-    setNewImages((prev) => [...prev, ...files]);
+
+    setNewImages((prev) => [
+      ...prev,
+      ...files,
+    ]);
   };
 
-  // remove existing image
   const removeExistingImage = (index) => {
     setExistingImages((prev) =>
       prev.filter((_, i) => i !== index)
     );
   };
 
-  // remove new image
   const removeNewImage = (index) => {
     setNewImages((prev) =>
       prev.filter((_, i) => i !== index)
@@ -70,16 +68,22 @@ function EditPost() {
       const token = localStorage.getItem("token");
 
       const formDataObj = new FormData();
-      formDataObj.append("title", formData.title);
-      formDataObj.append("content", formData.content);
 
-      // keep existing images (send to backend)
+      formDataObj.append(
+        "title",
+        formData.title
+      );
+
+      formDataObj.append(
+        "content",
+        formData.content
+      );
+
       formDataObj.append(
         "existingImages",
         JSON.stringify(existingImages)
       );
 
-      // add new images
       newImages.forEach((img) => {
         formDataObj.append("images", img);
       });
@@ -95,10 +99,15 @@ function EditPost() {
       );
 
       alert("Post Updated Successfully 🚀");
+
       navigate(`/post/${id}`);
     } catch (error) {
       console.log(error);
-      alert(error?.response?.data?.message || "Update Failed");
+
+      alert(
+        error?.response?.data?.message ||
+        "Update Failed"
+      );
     }
   };
 
@@ -110,55 +119,54 @@ function EditPost() {
           Edit Post
         </h1>
 
-        {/* TITLE */}
         <input
           type="text"
           name="title"
           value={formData.title}
           onChange={handleChange}
-          className="w-full p-5 mb-6 rounded-2xl bg-zinc-900"
           placeholder="Title"
+          className="w-full p-5 mb-6 rounded-2xl bg-zinc-900"
         />
 
-        {/* CONTENT */}
         <textarea
-          name="content"
           rows="10"
+          name="content"
           value={formData.content}
           onChange={handleChange}
-          className="w-full p-5 mb-6 rounded-2xl bg-zinc-900"
           placeholder="Content"
+          className="w-full p-5 mb-6 rounded-2xl bg-zinc-900"
         />
 
-        {/* EXISTING IMAGES */}
-        <p className="mb-2 text-gray-400">
+        <p className="mb-3 text-gray-400">
           Existing Images
         </p>
 
-        <div className="flex gap-3 flex-wrap mb-6">
+        <div className="flex flex-wrap gap-3 mb-6">
+
           {existingImages.map((img, i) => (
-            <div key={i} className="relative">
+            <div
+              key={i}
+              className="relative"
+            >
               <img
-                src={img}
+                src={`http://localhost:5000/uploads/${img}`}
                 alt="post"
-                onError={(e) => {
-                  e.target.src =
-                    "https://via.placeholder.com/120?text=Error";
-                }}
-                className="w-28 h-28 object-cover rounded-xl"
+                className="w-28 h-28 object-cover rounded-xl border border-zinc-700"
               />
 
               <button
-                onClick={() => removeExistingImage(i)}
-                className="absolute -top-2 -right-2 bg-red-600 w-6 h-6 rounded-full text-white"
+                onClick={() =>
+                  removeExistingImage(i)
+                }
+                className="absolute -top-2 -right-2 bg-red-600 w-6 h-6 rounded-full"
               >
                 ✕
               </button>
             </div>
           ))}
+
         </div>
 
-        {/* NEW IMAGE UPLOAD */}
         <input
           type="file"
           multiple
@@ -167,27 +175,32 @@ function EditPost() {
           className="mb-4"
         />
 
-        {/* NEW IMAGE PREVIEW */}
-        <div className="flex gap-3 flex-wrap mb-6">
+        <div className="flex flex-wrap gap-3 mb-8">
+
           {newImages.map((img, i) => (
-            <div key={i} className="relative">
+            <div
+              key={i}
+              className="relative"
+            >
               <img
                 src={URL.createObjectURL(img)}
-                alt="new"
-                className="w-28 h-28 object-cover rounded-xl"
+                alt="preview"
+                className="w-28 h-28 object-cover rounded-xl border border-zinc-700"
               />
 
               <button
-                onClick={() => removeNewImage(i)}
-                className="absolute -top-2 -right-2 bg-red-600 w-6 h-6 rounded-full text-white"
+                onClick={() =>
+                  removeNewImage(i)
+                }
+                className="absolute -top-2 -right-2 bg-red-600 w-6 h-6 rounded-full"
               >
                 ✕
               </button>
             </div>
           ))}
+
         </div>
 
-        {/* BUTTON */}
         <button
           onClick={handleUpdate}
           className="bg-green-600 px-6 py-3 rounded-xl"

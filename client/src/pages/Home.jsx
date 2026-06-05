@@ -109,7 +109,7 @@ function Home() {
                   userId: blog.user?._id,
                   category: "Slate",
 
-                  // ✅ ONLY ADDITION (IMAGE PREVIEW SUPPORT)
+                  //  ONLY ADDITION (IMAGE PREVIEW SUPPORT)
                   image: blog.images?.[0] || null,
                 }}
               />
